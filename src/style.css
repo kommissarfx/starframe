@@ -186,3 +186,6 @@ dialog p.detail-path {color:#b2adb8;font-size:12px;margin-bottom:0;overflow-wrap
   dialog {padding:19px}
 }
 @media (prefers-reduced-motion:reduce) {*,*::before,*::after {transition:none!important;animation:none!important}}
+
+.connection-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.device-code {font:700 25px ui-monospace,monospace;letter-spacing:3px;user-select:all}

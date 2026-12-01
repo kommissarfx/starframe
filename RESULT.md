@@ -18,3 +18,7 @@ Compared the desktop screenshot with the generated concept at the same viewport 
 ## Repeatable checks
 
 Run `npm test` for pagination, error handling, refresh membership, and username validation. Run `npm run build` for the production bundle.
+
+## Signed-in GitHub import
+
+The live local app recognized the active GitHub CLI account and imported all six pages of stars. The final total matched GitHub's authenticated count of 589. Only the application code, artwork, and example library are versioned. The user's library stays in browser storage.

@@ -7,6 +7,7 @@ import {demoKey, exampleLibrary, loadInitial, loadLibrary, storeLibrary} from '.
 import {refreshLibrary} from './library';
 import {CollectionCard, Hero, IconButton, Modal, RepoCard, RepoGrid, SectionTitle} from './components';
 import {CollectionDialog, ImportDialog, RepoDialog, SearchDialog} from './dialogs';
+import {GitHubConnection} from './GitHubConnection';
 import './style.css';
 
 const nav = [['browse','Browse'],['stars','All stars'],['collections','Collections']];
@@ -15,7 +16,7 @@ function routeFromHash() {
   return /^(browse|stars|collections|collection\/[\w-]+)$/.test(path) ? path : 'browse';
 }
 function App() {
-  const [{account,library},setLibrary] = useState(loadInitial);
+  const [{account:libraryKey,library},setLibrary] = useState(loadInitial);
   const [route,setRoute] = useState(routeFromHash);
   const [modal,setModal] = useState(null);
   const [notice,setNotice] = useState('');
@@ -39,6 +40,8 @@ function App() {
     return () => window.removeEventListener('keydown',search);
   },[modal]);
   const {repos,collections} = library;
+  const isSignedInLibrary = libraryKey.startsWith('github:');
+  const account = isSignedInLibrary ? libraryKey.slice(7) : libraryKey;
   const isExample = account === demoKey;
   const collection = collections.find(c => route === 'collection/' + c.id);
   const routeKey = route.startsWith('collection/') ? 'collections' : route;
@@ -51,16 +54,18 @@ function App() {
   }
   function saveCollections(next) {
     try {
-      commit(account,{...library,collections:next});
+      commit(libraryKey,{...library,collections:next});
       if (collection && !next.some(c => c.id === collection.id)) go('collections');
       setModal(null);setNotice('Collections saved');
     } catch (err) {setNotice(err.message);}
   }
-  function imported(name,items) {
-    commit(name,refreshLibrary(loadLibrary(name),items));
-    go('browse');setNotice('Imported ' + items.length + ' public stars from @' + name);
+  function imported(name,items,signedIn = false) {
+    const key = signedIn ? 'github:' + name : name;
+    const previous = loadLibrary(key) || (signedIn ? loadLibrary(name) : null);
+    commit(key,refreshLibrary(previous,items));
+    go('browse');setNotice('Imported ' + items.length + (signedIn ? ' stars from @' : ' public stars from @') + name);
   }
-  const showImport = () => setModal({type:'import'});
+  const showImport = () => setModal({type:'connect'});
   const open = repo => setModal({type:'repo',repo});
   const collect = repo => setModal({type:'collect',repo});
   const newCollection = () => setModal({type:'new'});
@@ -73,13 +78,13 @@ function App() {
     <header><div className="topbar"><a className="wordmark" href="#browse" aria-label="Starframe home">STARFRAME</a>
       <nav aria-label="Library navigation">{nav.map(([id,label]) => <a key={id} href={'#' + id} className={routeKey === id ? 'selected' : ''} aria-current={routeKey === id ? 'page' : undefined}>{label}</a>)}</nav>
       <div className="header-tools"><IconButton label="Search stars" onClick={() => setModal({type:'search'})}><Search size={20}/></IconButton><span className="divider"/>
-        <button className="header-import" onClick={showImport} aria-label="Import from GitHub"><Github size={17}/><span>Import from GitHub</span></button><span className="divider"/>
+        <button className="header-import" onClick={showImport} aria-label="Connect GitHub"><Github size={17}/><span>Connect GitHub</span></button><span className="divider"/>
         <button className="profile" aria-label="Library profile" onClick={() => setModal({type:'profile'})}>{isExample ? <UserRound size={15}/> : account.slice(0,1).toUpperCase()}<ChevronDown size={11}/></button>
       </div>
     </div></header>
     <main>
     {route === 'browse' && <>
-      {featured.length ? <Hero key={account} items={featured} open={open} collect={collect}/> : <section className="empty"><h1>No public stars yet</h1><p>Refresh after starring a public repository, or import another account.</p>{importButton}</section>}
+      {featured.length ? <Hero key={account} items={featured} open={open} collect={collect}/> : <section className="empty"><h1>No stars yet</h1><p>Refresh after starring a repository, or import another account.</p>{importButton}</section>}
       <div className="content browse-content">
         {!!repos.length && <section><SectionTitle title="Recently starred" action="View all" onAction={() => go('stars')}/><div className="shelf">{repos.slice(0,5).map(r => <RepoCard key={r.id} repo={r} open={open}/>)}</div></section>}
         <section><SectionTitle title="Browse collections" action={collections.length ? 'View all' : 'New collection'} onAction={collections.length ? () => go('collections') : newCollection}/>
@@ -98,12 +103,13 @@ function App() {
       {collections.length ? collectionCards(collections) : <div className="empty"><Folder/><h3>Your collections will appear here</h3><p>Create a collection, then add repositories from All stars.</p></div>}</div>)}
     </main>
     <footer><span className="footer-brand">STARFRAME</span><button onClick={() => setModal({type:'profile'})}>{isExample ? 'Example library' : '@' + account}<ChevronDown size={12}/></button></footer>
+    {modal?.type === 'connect' && <GitHubConnection onImport={imported} close={() => setModal(null)} publicImport={() => setModal({type:'import'})}/>}
     {modal?.type === 'import' && <ImportDialog account={account} onImport={imported} close={() => setModal(null)}/>}
     {modal?.type === 'repo' && <RepoDialog repo={modal.repo} collect={() => collect(modal.repo)} close={() => setModal(null)}/>}
     {modal?.type === 'search' && <SearchDialog repos={repos} open={open} close={() => setModal(null)}/>}
     {['new','collect','rename'].includes(modal?.type) && <CollectionDialog collections={collections} current={modal.type === 'rename' ? collection : null} repo={modal.repo} close={() => setModal(null)} save={saveCollections}/>}
     {modal?.type === 'delete' && collection && <Modal title="Delete collection?" close={() => setModal(null)}><p>Delete “{collection.name}” from this browser? Its repositories will still be in All stars.</p><div className="dialog-actions"><button className="secondary" onClick={() => setModal(null)}>Cancel</button><button className="danger" onClick={() => saveCollections(collections.filter(c => c.id !== collection.id))}>Delete collection</button></div></Modal>}
-    {modal?.type === 'profile' && <Modal title={isExample ? 'Example library' : '@' + account} close={() => setModal(null)}><p>{isExample ? 'You are browsing an example library. Import your GitHub username to organize your own stars.' : 'Your library contains ' + repos.length + ' public stars. Import this username again to refresh.'}</p>
+    {modal?.type === 'profile' && <Modal title={isExample ? 'Example library' : '@' + account} close={() => setModal(null)}><p>{isExample ? 'You are browsing an example library. Import your GitHub username to organize your own stars.' : 'Your library contains ' + repos.length + (isSignedInLibrary ? ' stars imported from your signed-in GitHub account. Connect again to refresh.' : ' public stars. Import this username again to refresh.')}</p>
       {library.synced && <p className="detail-path">Last imported {new Date(library.synced).toLocaleString()}</p>}
       <div className="dialog-actions">{!isExample && <button className="secondary" onClick={() => {try {commit(demoKey,loadLibrary(demoKey) || exampleLibrary); go('browse');} catch(err) {setNotice(err.message);}}}>Example library</button>}{importButton}</div></Modal>}
     <div className={'toast' + (notice ? ' visible' : '')} role="status">{notice}</div>
