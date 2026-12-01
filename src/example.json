@@ -1,0 +1,153 @@
+[
+  {
+    "id": 10270250,
+    "fullName": "react/react",
+    "name": "react",
+    "owner": "react",
+    "description": "The library for web and native user interfaces.",
+    "language": "JavaScript",
+    "stars": 253019,
+    "topics": [
+      "declarative",
+      "frontend",
+      "javascript",
+      "library",
+      "react",
+      "ui"
+    ]
+  },
+  {
+    "id": 70107786,
+    "fullName": "vercel/next.js",
+    "name": "next.js",
+    "owner": "vercel",
+    "description": "The React Framework",
+    "language": "JavaScript",
+    "stars": 143903,
+    "topics": [
+      "blog",
+      "browser",
+      "compiler",
+      "components",
+      "hybrid",
+      "nextjs",
+      "node",
+      "react",
+      "server-rendering",
+      "ssg",
+      "static",
+      "static-site-generator",
+      "universal",
+      "vercel"
+    ]
+  },
+  {
+    "id": 214587193,
+    "fullName": "supabase/supabase",
+    "name": "supabase",
+    "owner": "supabase",
+    "description": "The Postgres development platform. Supabase gives you a dedicated Postgres database to build your web, mobile, and AI applications.",
+    "language": "TypeScript",
+    "stars": 115731,
+    "topics": [
+      "ai",
+      "alternative",
+      "auth",
+      "database",
+      "deno",
+      "embeddings",
+      "example",
+      "firebase",
+      "nextjs",
+      "oauth2",
+      "pgvector",
+      "postgis",
+      "postgres",
+      "postgresql",
+      "postgrest",
+      "realtime",
+      "supabase",
+      "vectors",
+      "websockets"
+    ]
+  },
+  {
+    "id": 106017343,
+    "fullName": "tailwindlabs/tailwindcss",
+    "name": "tailwindcss",
+    "owner": "tailwindlabs",
+    "description": "A utility-first CSS framework for rapid UI development.",
+    "language": "TypeScript",
+    "stars": 99059,
+    "topics": [
+      "css",
+      "css-framework",
+      "functional-css",
+      "postcss",
+      "responsive",
+      "tailwindcss",
+      "utility-classes"
+    ]
+  },
+  {
+    "id": 576201,
+    "fullName": "mrdoob/three.js",
+    "name": "three.js",
+    "owner": "mrdoob",
+    "description": "JavaScript 3D Library.",
+    "language": "JavaScript",
+    "stars": 119999,
+    "topics": [
+      "3d",
+      "augmented-reality",
+      "canvas",
+      "html5",
+      "javascript",
+      "svg",
+      "virtual-reality",
+      "webaudio",
+      "webgl",
+      "webgl2",
+      "webgpu",
+      "webxr"
+    ]
+  },
+  {
+    "id": 257485422,
+    "fullName": "vitejs/vite",
+    "name": "vite",
+    "owner": "vitejs",
+    "description": "Next generation frontend tooling. It's fast!",
+    "language": "TypeScript",
+    "stars": 84267,
+    "topics": [
+      "build-tool",
+      "dev-server",
+      "frontend",
+      "hmr",
+      "vite"
+    ]
+  },
+  {
+    "id": 348060227,
+    "fullName": "withastro/astro",
+    "name": "astro",
+    "owner": "withastro",
+    "description": "The web framework for content-driven websites.",
+    "language": "TypeScript",
+    "stars": 64393,
+    "topics": [
+      "astro",
+      "blog",
+      "browser",
+      "components",
+      "hybrid",
+      "islands",
+      "node",
+      "server",
+      "static",
+      "static-site-generator",
+      "universal"
+    ]
+  }
+]
